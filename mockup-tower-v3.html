@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNOW MOUNTAIN KOMBAT</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0612; font-family:'Oswald',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+.scene {
+  position:relative; min-height:100vh;
+  background:
+    radial-gradient(ellipse at 30% 0%, #3a006a 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 10%, #1a0035 0%, transparent 50%),
+    linear-gradient(to bottom, #140025 0%, #0a0612 40%, #050308 100%);
+  overflow:hidden; padding-bottom:50px;
+}
+.scene::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 10% 8%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 5%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 12%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 7%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 82% 18%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 92% 9%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 22%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 20%, rgba(255,255,255,0.6) 0%, transparent 100%);
+}
+
+/* Mountains */
+.mountain-bg { position:absolute; bottom:0; left:0; right:0; height:85%; pointer-events:none; }
+.mtn-main { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:0; height:0; border-left:360px solid transparent; border-right:360px solid transparent; border-bottom:700px solid #0d0a12; filter:drop-shadow(0 -20px 40px rgba(80,0,120,0.3)); }
+.mtn-left { position:absolute; bottom:0; left:-40px; width:0; height:0; border-left:270px solid transparent; border-right:270px solid transparent; border-bottom:530px solid #080610; }
+.mtn-right { position:absolute; bottom:0; right:-60px; width:0; height:0; border-left:310px solid transparent; border-right:310px solid transparent; border-bottom:570px solid #09070e; }
+.mtn-far { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:120%; height:250px; background:linear-gradient(to top, #0d0a14 0%, transparent 100%); clip-path:polygon(0% 100%,5% 40%,12% 60%,20% 20%,28% 55%,35% 30%,42% 65%,50% 15%,58% 60%,65% 25%,72% 55%,80% 35%,88% 65%,95% 40%,100% 100%); }
+.fog { position:absolute; bottom:0; left:0; right:0; height:140px; background:linear-gradient(to top, rgba(30,0,50,0.6) 0%, transparent 100%); pointer-events:none; }
+
+/* Title */
+.title-overlay { position:absolute; top:0; left:0; right:0; text-align:center; padding:28px 20px 0; z-index:10; pointer-events:none; }
+.title-main { font-family:'Cinzel',serif; font-weight:900; font-size:clamp(26px,4.5vw,52px); color:#f5c830; text-shadow:0 0 20px rgba(245,200,48,0.5),3px 3px 0 #5a3a00,5px 5px 0 rgba(0,0,0,0.6); letter-spacing:6px; text-transform:uppercase; line-height:1.15; }
+.title-sub { font-size:clamp(11px,1.8vw,16px); color:#c070c0; letter-spacing:5px; text-transform:uppercase; margin-top:10px; text-shadow:0 0 12px rgba(180,80,180,0.6); }
+
+/* Status */
+.snow-status { position:absolute; top:28px; right:28px; z-index:20; text-align:right; }
+.status-pill { display:block; background:rgba(0,0,0,0.75); border:1px solid #3a003a; padding:7px 14px; font-size:12px; color:#00e060; letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
+.status-pill.date { color:#aaa; font-size:11px; }
+
+/* ── LEFT PANEL ── */
+.left-panel { position:absolute; left:5%; top:130px; z-index:20; display:flex; flex-direction:column; gap:16px; width:240px; }
+
+/* Snow cam */
+.snow-frame {
+  width:240px; height:180px; position:relative;
+  border:3px solid #4a3060; overflow:hidden;
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,0.07), 0 0 25px rgba(80,0,120,0.35);
+  clip-path:polygon(0 7px,7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px));
+}
+.snow-photo {
+  width:100%; height:100%; object-fit:cover; display:block;
+  filter:saturate(0.75) brightness(0.82) contrast(1.05);
+}
+/* Scanline overlay on photo */
+.snow-frame::before {
+  content:''; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px);
+}
+/* Dark vignette */
+.snow-frame::after {
+  content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.55) 100%);
+}
+.snow-frame-rec { position:absolute; top:8px; left:10px; font-size:10px; color:#00cc44; letter-spacing:2px; z-index:4; animation:blink 1s step-end infinite; }
+.snow-frame-rec::before { content:'● '; color:#cc0000; }
+.snow-frame-label { position:absolute; bottom:0; left:0; right:0; z-index:4; background:linear-gradient(to top, rgba(0,0,0,0.88), transparent); text-align:center; padding:10px 8px 8px; font-size:11px; color:#c0a0e0; letter-spacing:3px; text-transform:uppercase; }
+
+/* Stats */
+.stat-row { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.stat-box { background:rgba(0,0,0,0.65); border:1px solid #2a1a3a; padding:11px 8px; text-align:center; }
+.stat-n { font-family:'Cinzel',serif; font-size:26px; color:#f5c830; text-shadow:0 0 12px rgba(245,200,48,0.4); display:block; line-height:1; }
+.stat-n.red { color:#ff3311; text-shadow:0 0 12px rgba(255,50,0,0.4); }
+.stat-n.sm  { font-size:14px; padding-top:5px; color:#aa88ff; }
+.stat-lbl { font-size:10px; color:#6a5a7a; letter-spacing:2px; text-transform:uppercase; margin-top:5px; display:block; }
+
+/* Fatality preview box (small, in left panel) */
+.fatality-preview { background:rgba(0,0,0,0.75); border:2px solid #5a0000; padding:14px 12px; text-align:center; }
+.fatality-word-sm { font-family:'Cinzel',serif; font-size:20px; color:#ff2200; text-shadow:0 0 16px #ff2200,2px 2px 0 #400000; letter-spacing:5px; display:block; margin-bottom:8px; animation:fglow 2s ease-in-out infinite; }
+.fatality-msg-sm { font-size:11px; color:#885566; letter-spacing:1px; line-height:2; }
+@keyframes fglow { 0%,100%{text-shadow:0 0 12px #ff2200,2px 2px 0 #400000} 50%{text-shadow:0 0 28px #ff3300,0 0 55px #ff4400,2px 2px 0 #400000} }
+
+/* Demo button */
+.btn-demo {
+  width:100%; padding:10px;
+  background:linear-gradient(135deg,#3a0030,#5a0050);
+  border:2px solid #880088; color:#ff88ff;
+  font-family:'Cinzel',serif; font-size:11px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+  box-shadow:0 0 14px rgba(100,0,100,0.3); transition:all 0.1s;
+}
+.btn-demo:hover { background:linear-gradient(135deg,#5a0050,#880070); box-shadow:0 0 24px rgba(140,0,140,0.5); }
+
+.btn-enter {
+  width:100%; padding:14px;
+  background:linear-gradient(135deg,#550000,#770000,#550000);
+  border:2px solid #aa0000; border-top-color:#ee0000; border-left-color:#ee0000;
+  color:#f5c830; font-family:'Cinzel',serif; font-size:14px; font-weight:700;
+  letter-spacing:4px; text-transform:uppercase; cursor:pointer;
+  box-shadow:3px 3px 0 #220000, 0 0 18px rgba(120,0,0,0.35);
+  clip-path:polygon(0 5px,5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px));
+  transition:all 0.1s;
+}
+.btn-enter:hover { background:linear-gradient(135deg,#770000,#990000,#770000); transform:translate(-1px,-1px); box-shadow:4px 4px 0 #220000,0 0 28px rgba(160,0,0,0.55); }
+
+/* ── TOWER ── */
+.tower-wrap { position:absolute; right:6%; top:100px; bottom:0; display:flex; flex-direction:column; align-items:center; z-index:20; }
+.tower-col { position:relative; width:200px; display:flex; flex-direction:column; gap:5px; padding:16px 0; }
+.tower-col::before {
+  content:''; position:absolute; left:50%; top:0; bottom:0; transform:translateX(-50%); width:150px;
+  background:linear-gradient(to right,#1c1428,#251b32 40%,#201730 60%,#181220);
+  border-left:2px solid #3a2850; border-right:2px solid #3a2850;
+  box-shadow:inset 3px 0 10px rgba(0,0,0,0.6),inset -3px 0 10px rgba(0,0,0,0.6),-5px 0 18px rgba(0,0,0,0.9),5px 0 18px rgba(0,0,0,0.9);
+}
+
+.portrait-slot { position:relative; width:200px; height:82px; cursor:pointer; transition:transform 0.15s; flex-shrink:0; }
+.portrait-slot:hover { transform:translateX(-8px); }
+
+.frame-outer {
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,#3e2a52,#22163a 40%,#2e1e45 60%,#180e28);
+  border:2px solid #5a3a78;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,0.09),inset -1px -1px 0 rgba(0,0,0,0.7),-3px 3px 10px rgba(0,0,0,0.9);
+  clip-path:polygon(0 5px,5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px));
+}
+.avatar-area { position:absolute; left:8px; top:8px; bottom:8px; width:62px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); box-shadow:inset 0 0 14px rgba(0,0,0,0.9); }
+.avatar-img {
+  width:100%; height:100%; object-fit:cover;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:17px; font-weight:900;
+  color:rgba(255,255,255,0.95); text-shadow:0 1px 4px rgba(0,0,0,0.9); position:relative;
+}
+.avatar-img::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,0,0.18) 2px,rgba(0,0,0,0.18) 4px); }
+.info-area { position:absolute; left:78px; right:8px; top:8px; bottom:8px; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:0 4px; }
+.fighter-name { font-family:'Oswald',sans-serif; font-size:15px; font-weight:700; color:#ffffff; letter-spacing:1px; text-transform:uppercase; text-shadow:1px 1px 3px rgba(0,0,0,0.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fighter-date { font-size:12px; color:#c0b0d8; letter-spacing:1px; text-shadow:0 1px 2px rgba(0,0,0,0.8); }
+.fighter-badge { font-size:10px; padding:2px 7px; border:1px solid; display:inline-block; letter-spacing:1px; width:fit-content; text-transform:uppercase; font-weight:600; }
+.badge-alive { color:#44ff88; border-color:#006633; background:rgba(0,120,50,0.25); }
+.badge-next  { color:#ffdd00; border-color:#aa8800; background:rgba(120,80,0,0.3); animation:badgepulse 1s ease-in-out infinite; }
+@keyframes badgepulse { 0%,100%{opacity:1} 50%{opacity:0.55} }
+.badge-dead  { color:#ff3311; border-color:#660000; background:rgba(80,0,0,0.35); }
+
+.portrait-slot.eliminated .frame-outer { background:linear-gradient(135deg,#1a0505,#0d0202); border-color:#2e0808; filter:saturate(0.1) brightness(0.45); }
+.portrait-slot.eliminated .fighter-name { color:#443333; text-decoration:line-through; }
+.portrait-slot.eliminated .fighter-date { color:#332222; }
+.portrait-slot.eliminated .avatar-img { filter:grayscale(100%) brightness(0.35); }
+.portrait-slot.eliminated::after { content:'✕'; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:24px; color:rgba(120,0,0,0.55); z-index:5; }
+
+.portrait-slot.next-up .frame-outer { border-color:#cc9900; animation:frameglow 2s ease-in-out infinite; }
+@keyframes frameglow { 0%,100%{box-shadow:-3px 3px 10px rgba(0,0,0,0.9),0 0 14px rgba(220,160,0,0.35)} 50%{box-shadow:-3px 3px 10px rgba(0,0,0,0.9),0 0 28px rgba(220,160,0,0.6),0 0 55px rgba(220,160,0,0.18)} }
+
+.tower-divider { width:150px; height:3px; background:linear-gradient(to right,transparent,#660000,transparent); margin:6px auto; position:relative; z-index:1; flex-shrink:0; }
+.tower-divider::after { content:'✦ FALLEN ✦'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:9px; color:#770000; letter-spacing:3px; white-space:nowrap; background:#0a0612; padding:0 8px; }
+
+/* Avatar bg colors */
+.av-1{background:linear-gradient(135deg,#200808,#300c0c)} .av-2{background:linear-gradient(135deg,#080c20,#0c1430)} .av-3{background:linear-gradient(135deg,#0e0820,#180c30)} .av-4{background:linear-gradient(135deg,#081808,#0c2010)} .av-5{background:linear-gradient(135deg,#201408,#30200c)} .av-6{background:linear-gradient(135deg,#081020,#0c1830)} .av-7{background:linear-gradient(135deg,#180a00,#281200)} .av-8{background:linear-gradient(135deg,#0c0c20,#141430)} .av-9{background:linear-gradient(135deg,#180020,#240030)} .av-10{background:linear-gradient(135deg,#001e14,#002c1e)} .av-11{background:linear-gradient(135deg,#200c00,#301400)} .av-12{background:linear-gradient(135deg,#001418,#001e24)} .av-13{background:linear-gradient(135deg,#040e20,#08162e)} .av-14{background:linear-gradient(135deg,#100020,#18002e)} .av-15{background:linear-gradient(135deg,#200000,#2e0000)} .av-16{background:linear-gradient(135deg,#001e0c,#002c14)}
+
+/* ══════════════════════════════════════════
+   FATALITY OVERLAY
+══════════════════════════════════════════ */
+.fatality-overlay {
+  display:none;
+  position:fixed; inset:0; z-index:1000;
+  background:rgba(0,0,0,0);
+  animation:fadein-bg 0.3s forwards;
+  align-items:center; justify-content:center;
+  flex-direction:column;
+  cursor:pointer;
+}
+.fatality-overlay.active { display:flex; }
+
+@keyframes fadein-bg { from{background:rgba(0,0,0,0)} to{background:rgba(0,0,0,0.92)} }
+
+/* The fatality image panel */
+.fatality-panel {
+  width: min(80vw, 600px);
+  height: min(60vw, 450px);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 3px solid #aa0000;
+  box-shadow: 0 0 40px #cc0000, 0 0 80px rgba(200,0,0,0.4);
+  image-rendering: auto;
+  animation: fatality-slam 0.4s cubic-bezier(0.22,1,0.36,1) forwards;
+  transform: scale(0.5);
+  opacity: 0;
+}
+
+@keyframes fatality-slam {
+  0%   { transform:scale(0.4) rotate(-3deg); opacity:0; }
+  60%  { transform:scale(1.06) rotate(0.5deg); opacity:1; }
+  100% { transform:scale(1) rotate(0deg); opacity:1; }
+}
+
+.fatality-fighter-name {
+  font-family:'Cinzel',serif; font-size:clamp(16px,3vw,28px); font-weight:900;
+  color:#ff2200; text-shadow:0 0 20px #ff2200, 2px 2px 0 #400000;
+  letter-spacing:6px; text-transform:uppercase; margin-top:20px;
+  animation:name-flicker 0.1s step-end 4;
+}
+@keyframes name-flicker { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.fatality-dismiss { font-size:11px; color:#555; letter-spacing:3px; margin-top:14px; text-transform:uppercase; }
+
+/* Screen flash on fatality */
+.flash-overlay {
+  display:none; position:fixed; inset:0; z-index:999;
+  background:#ff0000; pointer-events:none;
+}
+.flash-overlay.active { display:block; animation:flash 0.4s ease-out forwards; }
+@keyframes flash { 0%{opacity:0.8} 100%{opacity:0} }
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* Ticker */
+.ticker { position:fixed; bottom:0; left:0; right:0; background:rgba(0,0,0,0.9); border-top:2px solid #550000; padding:8px 0; overflow:hidden; white-space:nowrap; z-index:30; }
+.ticker-inner { display:inline-block; animation:tick 30s linear infinite; font-size:11px; color:#880000; letter-spacing:3px; text-transform:uppercase; }
+@keyframes tick { from{transform:translateX(100vw)} to{transform:translateX(-100%)} }
+</style>
+</head>
+<body>
+
+<!-- Flash effect -->
+<div class="flash-overlay" id="flashOverlay"></div>
+
+<!-- ══ FATALITY OVERLAY ══ -->
+<div class="fatality-overlay" id="fatalityOverlay" onclick="closeFatality()">
+  <div class="fatality-panel" id="fatalityPanel"></div>
+  <div class="fatality-fighter-name" id="fatalityName">JAKE B.</div>
+  <div class="fatality-dismiss">— tap anywhere to continue —</div>
+</div>
+
+<div class="scene">
+  <div class="mountain-bg">
+    <div class="mtn-far"></div>
+    <div class="mtn-left"></div>
+    <div class="mtn-right"></div>
+    <div class="mtn-main"></div>
+    <div class="fog"></div>
+  </div>
+
+  <!-- Title -->
+  <div class="title-overlay">
+    <div class="title-main">Snow Mountain<br>Kombat</div>
+    <div class="title-sub">❄ When Will The Mountain Fall? ❄</div>
+  </div>
+
+  <!-- Status -->
+  <div class="snow-status">
+    <div class="status-pill">■ Snow Still Standing</div>
+    <div class="status-pill date">Apr 8 · 2026</div>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <!-- Snow cam with actual photo -->
+    <div class="snow-frame">
+      <img class="snow-photo" src="Fatalities/Snow_moutain.jpeg" alt="Snow Mountain"
+           onerror="this.style.display='none';document.getElementById('snowPlaceholder').style.display='flex'">
+      <div id="snowPlaceholder" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:radial-gradient(#1a1030,#060410)">
+        <span style="font-size:46px">🏔️</span>
+        <span style="font-size:9px;color:#4a3a6a;letter-spacing:3px">DROP PHOTO HERE</span>
+      </div>
+      <div class="snow-frame-rec">REC</div>
+      <div class="snow-frame-label">The Snow Mountain · Still Mocking You</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-row">
+      <div class="stat-box">
+        <span class="stat-n">16</span>
+        <span class="stat-lbl">Fighters</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-n red">00</span>
+        <span class="stat-lbl">Fallen</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-n sm">APR 24</span>
+        <span class="stat-lbl">Next Date</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-n">00</span>
+        <span class="stat-lbl">Days Up</span>
+      </div>
+    </div>
+
+    <!-- Fatality preview -->
+    <div class="fatality-preview">
+      <span class="fatality-word-sm">FATALITY</span>
+      <div class="fatality-msg-sm">The snow outlasted<br>your confidence.<br><br>Flawless Victory<br>for the mountain.</div>
+    </div>
+
+    <!-- Demo button to preview fatality animation -->
+    <button class="btn-demo" onclick="triggerFatality('DEMO FIGHTER')">💀 Preview Fatality Anim</button>
+
+    <button class="btn-enter">⚔ Enter The Ladder</button>
+
+  </div>
+
+  <!-- TOWER -->
+  <div class="tower-wrap">
+    <div class="tower-col">
+
+      <div class="portrait-slot next-up" onclick="triggerFatality('ERIN')">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-1">ER</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Erin</div>
+          <div class="fighter-date">Apr 24, 2026</div>
+          <div class="fighter-badge badge-next">► Next Up</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot next-up" onclick="triggerFatality('JULIA')">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-2">JU</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Julia</div>
+          <div class="fighter-date">Apr 24, 2026</div>
+          <div class="fighter-badge badge-next">► Next Up</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-3">AR</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Arianna</div>
+          <div class="fighter-date">Apr 29, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-4">MG</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Magno</div>
+          <div class="fighter-date">May 8, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-5">NK</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Nik</div>
+          <div class="fighter-date">May 11, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-6">CS</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Cass</div>
+          <div class="fighter-date">May 15, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-7">KM</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Kemo</div>
+          <div class="fighter-date">May 20, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-8">TY</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Taylor</div>
+          <div class="fighter-date">May 21, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-9">KT</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Kat</div>
+          <div class="fighter-date">May 23, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-10">NJ</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Nikunja</div>
+          <div class="fighter-date">May 30, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-11">LI</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Liliana</div>
+          <div class="fighter-date">Jun 2, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-12">RC</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Rachel</div>
+          <div class="fighter-date">Jun 20, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-13">DA</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Dario</div>
+          <div class="fighter-date">Jun 30, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-14">NL</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Nikolai</div>
+          <div class="fighter-date">Jul 10, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-15">HR</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Henri</div>
+          <div class="fighter-date">Jul 11, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="portrait-slot">
+        <div class="frame-outer"></div>
+        <div class="avatar-area"><div class="avatar-img av-16">JS</div></div>
+        <div class="info-area">
+          <div class="fighter-name">Justin</div>
+          <div class="fighter-date">Jul 15, 2026</div>
+          <div class="fighter-badge badge-alive">Alive</div>
+        </div>
+      </div>
+
+      <div class="tower-divider"></div>
+      <div style="text-align:center;font-size:10px;color:#330a0a;letter-spacing:2px;padding:8px;position:relative;z-index:1">
+        No fallen yet · Apr 24 looms
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Ticker -->
+<div class="ticker">
+  <span class="ticker-inner">
+    &nbsp;&nbsp;&nbsp;
+    ✦ ERIN &amp; JULIA BOTH PICKED APR 24 — A BATTLE WITHIN THE BATTLE ✦
+    &nbsp;&nbsp;&nbsp;✦ JUSTIN BETS JUL 15 — THE MOST PATIENT WARRIOR ✦
+    &nbsp;&nbsp;&nbsp;✦ 16 FIGHTERS · ONE SNOW PILE · ZERO MERCY ✦
+    &nbsp;&nbsp;&nbsp;✦ WHEN WILL THE SNOW MOUNTAIN FALL? ✦
+    &nbsp;&nbsp;&nbsp;
+  </span>
+</div>
+
+<script>
+// Add all your fatality images here — just drop them in the Fatalities/ folder and add the filename
+const FATALITY_IMAGES = [
+  'Fatalities/Gemini_Generated_Image_w42brjw42brjw42b.png',
+  // Add more images like: 'Fatalities/your_image.png',
+];
+
+function triggerFatality(fighterName) {
+  const flash = document.getElementById('flashOverlay');
+  const overlay = document.getElementById('fatalityOverlay');
+  const nameEl = document.getElementById('fatalityName');
+
+  // Flash red
+  flash.classList.add('active');
+  setTimeout(() => flash.classList.remove('active'), 400);
+
+  // Pick a random fatality image
+  const img = FATALITY_IMAGES[Math.floor(Math.random() * FATALITY_IMAGES.length)];
+
+  // Reset animation by cloning trick
+  const panel = document.getElementById('fatalityPanel');
+  const clone = panel.cloneNode(true);
+  clone.style.backgroundImage = `url('${img}')`;
+  clone.className = 'fatality-panel';
+  panel.parentNode.replaceChild(clone, panel);
+
+  nameEl.textContent = fighterName + ' — FATALITY';
+
+  // Show overlay (small delay so flash hits first)
+  setTimeout(() => {
+    overlay.classList.add('active');
+  }, 150);
+}
+
+function closeFatality() {
+  document.getElementById('fatalityOverlay').classList.remove('active');
+}
+
+// Keyboard dismiss
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeFatality();
+});
+</script>
+</body>
+</html>
